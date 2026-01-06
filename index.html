@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Gambar Teknik Otomotif</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(45deg, #ff6b6b, #ee5a6f, #c44569, #a83279, #8e44ad, #5f27cd, #341f97);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .rainbow-text {
+      background: linear-gradient(45deg, #ff6b6b, #f39c12, #f1c40f, #2ecc71, #3498db, #9b59b6);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: rainbowShift 3s ease infinite;
+    }
+    
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .card-gradient {
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(142, 68, 173, 0.1));
+      border: 2px solid;
+      border-image: linear-gradient(45deg, #ff6b6b, #f39c12, #2ecc71, #3498db, #9b59b6) 1;
+    }
+    
+    .answer-btn {
+      transition: all 0.3s ease;
+      transform: scale(1);
+    }
+    
+    .answer-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    .answer-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .correct {
+      animation: correctAnim 0.5s ease;
+    }
+    
+    .wrong {
+      animation: wrongAnim 0.5s ease;
+    }
+    
+    @keyframes correctAnim {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    @keyframes wrongAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .slide-in {
+      animation: slideIn 0.5s ease;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto"></div>
+  <script>
+    const defaultConfig = {
+      background_color: '#0f172a',
+      card_color: '#1e293b',
+      primary_color: '#3b82f6',
+      success_color: '#10b981',
+      danger_color: '#ef4444',
+      text_color: '#f1f5f9',
+      font_family: 'Poppins',
+      font_size: 16,
+      game_title: 'Quiz Gambar Teknik Otomotif',
+      win_message: 'Hebat! Kamu Lulus!',
+      lose_message: 'Coba Lagi!'
+    };
+
+    const questions = [
+      {
+        question: 'Apa nama simbol ini dalam gambar teknik?',
+        symbol: '⊕',
+        options: ['Diameter', 'Radius', 'Centerline', 'Siku-siku'],
+        correct: 2,
+        explanation: 'Simbol ⊕ menunjukkan garis tengah (centerline) pada gambar teknik'
+      },
+      {
+        question: 'Proyeksi apa yang paling umum digunakan di Indonesia?',
+        symbol: '🔲',
+        options: ['Proyeksi Amerika', 'Proyeksi Eropa', 'Proyeksi Isometrik', 'Proyeksi Miring'],
+        correct: 1,
+        explanation: 'Proyeksi Eropa (sudut pertama) adalah standar yang digunakan di Indonesia'
+      },
+      {
+        question: 'Apa fungsi garis putus-putus pada gambar teknik?',
+        symbol: '- - -',
+        options: ['Garis tepi', 'Garis tersembunyi', 'Garis bantu', 'Garis potong'],
+        correct: 1,
+        explanation: 'Garis putus-putus menunjukkan bagian yang tidak terlihat/tersembunyi'
+      },
+      {
+        question: 'Skala 1:2 berarti?',
+        symbol: '📏',
+        options: ['Ukuran sebenarnya', 'Diperbesar 2x', 'Diperkecil 2x', 'Tidak ada hubungan'],
+        correct: 2,
+        explanation: 'Skala 1:2 berarti gambar diperkecil 2 kali dari ukuran sebenarnya'
+      },
+      {
+        question: 'Apa kepanjangan dari DIN dalam standar gambar teknik?',
+        symbol: '📋',
+        options: ['Dutch Industry Norm', 'Deutsche Industrie Norm', 'Design International Norm', 'Draft Industry Norm'],
+        correct: 1,
+        explanation: 'DIN adalah standar industri Jerman (Deutsche Industrie Norm)'
+      },
+      {
+        question: 'Ukuran kertas A4 adalah?',
+        symbol: '📄',
+        options: ['210 x 297 mm', '297 x 420 mm', '148 x 210 mm', '420 x 594 mm'],
+        correct: 0,
+        explanation: 'Kertas A4 berukuran 210 x 297 mm, paling umum untuk gambar teknik'
+      },
+      {
+        question: 'Apa fungsi potongan (section) dalam gambar teknik?',
+        symbol: '✂️',
+        options: ['Mempercantik gambar', 'Menunjukkan bagian dalam', 'Menghemat kertas', 'Membuat gambar lebih kecil'],
+        correct: 1,
+        explanation: 'Potongan digunakan untuk menunjukkan detail bagian dalam komponen'
+      },
+      {
+        question: 'Simbol Ø dalam gambar teknik berarti?',
+        symbol: 'Ø',
+        options: ['Nol', 'Omega', 'Diameter', 'Radius'],
+        correct: 2,
+        explanation: 'Simbol Ø menunjukkan diameter lingkaran atau silinder'
+      },
+      {
+        question: 'Pensil dengan kekerasan HB cocok untuk?',
+        symbol: '✏️',
+        options: ['Garis tebal', 'Sketsa awal', 'Garis tipis', 'Arsir'],
+        correct: 1,
+        explanation: 'Pensil HB (medium) cocok untuk sketsa awal dan gambar kerja'
+      },
+      {
+        question: 'Apa nama pandangan dari atas pada proyeksi?',
+        symbol: '⬇️',
+        options: ['Front view', 'Top view', 'Side view', 'Bottom view'],
+        correct: 1,
+        explanation: 'Pandangan dari atas disebut Top View atau pandangan atas'
+      }
+    ];
+
+    const learningMaterials = [
+      {
+        title: 'Simbol Garis Tengah (Centerline)',
+        icon: '⊕',
+        content: 'Simbol ⊕ digunakan untuk menunjukkan garis tengah atau sumbu pada gambar teknik. Garis ini sangat penting untuk menentukan titik pusat dari komponen melingkar seperti roda, poros, atau bearing.',
+        keyPoints: ['Menunjukkan sumbu simetri', 'Digunakan pada objek melingkar', 'Membantu positioning komponen']
+      },
+      {
+        title: 'Proyeksi Eropa vs Amerika',
+        icon: '🔲',
+        content: 'Di Indonesia menggunakan Proyeksi Eropa (sudut pertama). Perbedaannya: pada Proyeksi Eropa, pandangan kanan berada di sebelah kiri objek, sedangkan Proyeksi Amerika kebalikannya.',
+        keyPoints: ['Indonesia: Proyeksi Eropa', 'Sudut pandang berbeda', 'Standar ISO 5456']
+      },
+      {
+        title: 'Jenis-jenis Garis Gambar',
+        icon: '📐',
+        content: 'Garis putus-putus (- - -) menunjukkan bagian tersembunyi yang tidak terlihat dari pandangan tertentu. Garis ini penting untuk memahami struktur lengkap komponen.',
+        keyPoints: ['Garis tebal: tepi objek', 'Garis putus-putus: bagian tersembunyi', 'Garis tipis: garis bantu']
+      },
+      {
+        title: 'Skala Gambar Teknik',
+        icon: '📏',
+        content: 'Skala 1:2 berarti gambar diperkecil setengah dari ukuran asli. Skala 2:1 berarti diperbesar 2x. Skala 1:1 adalah ukuran sebenarnya. Skala penting agar komponen besar bisa digambar di kertas.',
+        keyPoints: ['1:1 = ukuran sebenarnya', '1:2 = diperkecil 2x', '2:1 = diperbesar 2x']
+      },
+      {
+        title: 'Standar Gambar Teknik',
+        icon: '📋',
+        content: 'DIN (Deutsche Industrie Norm) adalah standar gambar teknik dari Jerman yang banyak digunakan. Standar lain: ISO (International), JIS (Jepang), ANSI (Amerika).',
+        keyPoints: ['DIN: standar Jerman', 'ISO: standar internasional', 'Memastikan konsistensi']
+      },
+      {
+        title: 'Ukuran Kertas Standar',
+        icon: '📄',
+        content: 'Kertas A4 (210 x 297 mm) paling umum untuk gambar teknik. Seri A: A0, A1, A2, A3, A4, A5. Setiap ukuran adalah setengah dari ukuran sebelumnya.',
+        keyPoints: ['A4: 210 x 297 mm', 'A3: 297 x 420 mm', 'Ratio tetap 1:√2']
+      },
+      {
+        title: 'Potongan (Section)',
+        icon: '✂️',
+        content: 'Potongan digunakan untuk menunjukkan detail bagian dalam komponen yang tidak terlihat dari luar. Area yang dipotong diberi arsiran untuk membedakannya.',
+        keyPoints: ['Menampilkan bagian dalam', 'Menggunakan arsiran', 'Jenis: penuh, setengah, lokal']
+      },
+      {
+        title: 'Simbol Diameter (Ø)',
+        icon: '⊙',
+        content: 'Simbol Ø (phi) digunakan untuk menunjukkan diameter lingkaran atau lubang. Contoh: Ø20 berarti diameter 20mm. Berbeda dengan R yang menunjukkan radius.',
+        keyPoints: ['Ø = diameter', 'R = radius', 'Diameter = 2 × radius']
+      },
+      {
+        title: 'Jenis Pensil Gambar',
+        icon: '✏️',
+        content: 'Pensil HB (medium) cocok untuk sketsa awal dan gambar kerja. H (keras) untuk garis tipis, B (lunak) untuk garis tebal dan arsiran. Makin besar angka, makin ekstrem sifatnya.',
+        keyPoints: ['H: keras, tipis', 'HB: medium', 'B: lunak, tebal']
+      },
+      {
+        title: 'Pandangan Proyeksi',
+        icon: '👁️',
+        content: 'Top View (pandangan atas) menunjukkan objek dilihat dari atas. Front View (depan) dari depan, Side View (samping) dari samping. Minimal 2 pandangan untuk gambar 3D.',
+        keyPoints: ['Top View: dari atas', 'Front View: dari depan', 'Side View: dari samping']
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let gameState = 'start';
+    let gameMode = '';
+    let currentMaterialIndex = 0;
+    let audioContext = null;
+    let allScores = [];
+    let playerData = {
+      name: '',
+      class: '',
+      school: ''
+    };
+
+    function initAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playSound(frequency, duration, type = 'sine') {
+      initAudio();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.value = frequency;
+      oscillator.type = type;
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + duration);
+    }
+
+    function playCorrectSound() {
+      playSound(523.25, 0.1);
+      setTimeout(() => playSound(659.25, 0.1), 100);
+      setTimeout(() => playSound(783.99, 0.2), 200);
+    }
+
+    function playWrongSound() {
+      playSound(200, 0.1);
+      setTimeout(() => playSound(150, 0.2), 100);
+    }
+
+    function playWinSound() {
+      const notes = [523.25, 587.33, 659.25, 783.99];
+      notes.forEach((note, i) => {
+        setTimeout(() => playSound(note, 0.15), i * 100);
+      });
+    }
+
+    function playLoseSound() {
+      playSound(300, 0.2);
+      setTimeout(() => playSound(250, 0.2), 200);
+      setTimeout(() => playSound(200, 0.3), 400);
+    }
+
+    function generateCertificate(playerInfo) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 850;
+      const ctx = canvas.getContext('2d');
+      
+      // Background gradient
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(0.5, '#764ba2');
+      gradient.addColorStop(1, '#f093fb');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Border
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 15;
+      ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+      
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(45, 45, canvas.width - 90, canvas.height - 90);
+      
+      // Title
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 70px Poppins, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏆 SERTIFIKAT PENGHARGAAN 🏆', canvas.width / 2, 140);
+      
+      // Subtitle
+      ctx.font = '32px Poppins, Arial';
+      ctx.fillText('Diberikan Kepada', canvas.width / 2, 210);
+      
+      // Name
+      ctx.font = 'bold 60px Poppins, Arial';
+      ctx.fillStyle = '#ffd700';
+      ctx.fillText(playerInfo.player_name, canvas.width / 2, 300);
+      
+      // School info
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '28px Poppins, Arial';
+      ctx.fillText(`${playerInfo.school_class} - ${playerInfo.school_name}`, canvas.width / 2, 360);
+      
+      // Achievement text
+      ctx.font = '26px Poppins, Arial';
+      ctx.fillText('Telah berhasil menyelesaikan', canvas.width / 2, 440);
+      ctx.font = 'bold 32px Poppins, Arial';
+      ctx.fillText('Quiz Gambar Teknik Otomotif', canvas.width / 2, 490);
+      
+      // Score box
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.fillRect(canvas.width / 2 - 250, 530, 500, 120);
+      
+      ctx.fillStyle = '#ffd700';
+      ctx.font = 'bold 50px Poppins, Arial';
+      ctx.fillText(`Nilai: ${playerInfo.grade}`, canvas.width / 2, 585);
+      
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '30px Poppins, Arial';
+      ctx.fillText(`Skor: ${playerInfo.score}/100 (${playerInfo.percentage}%)`, canvas.width / 2, 630);
+      
+      // Date
+      ctx.font = '24px Poppins, Arial';
+      ctx.fillText(`${playerInfo.date} - ${playerInfo.time}`, canvas.width / 2, 720);
+      
+      // Footer
+      ctx.font = 'italic 22px Poppins, Arial';
+      ctx.fillStyle = '#e0e0e0';
+      ctx.fillText('SMK - Jurusan Teknik Otomotif', canvas.width / 2, 780);
+      
+      return canvas.toDataURL('image/png');
+    }
+
+    function downloadCertificate(playerInfo) {
+      const dataUrl = generateCertificate(playerInfo);
+      const link = document.createElement('a');
+      link.download = `Sertifikat_${playerInfo.player_name.replace(/\s+/g, '_')}.png`;
+      link.href = dataUrl;
+      link.click();
+    }
+
+    function renderStartScreen() {
+      const config = window.elementSdk.config;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      
+      return `
+        <div class="gradient-bg flex items-center justify-center min-h-full p-4">
+          <div class="text-center slide-in" style="max-width: 700px;">
+            <div class="mb-8">
+              <div style="font-size: ${baseSize * 4}px; margin-bottom: 20px;">🏎️</div>
+              <h1 class="rainbow-text" style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2.5}px; font-weight: 800; margin-bottom: 16px;">
+                ${config.game_title}
+              </h1>
+              <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; color: white; margin-bottom: 32px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                Belajar dan uji pengetahuanmu tentang gambar teknik otomotif!<br>
+                📚 Materi + 🎮 Quiz Interaktif + 🏆 Sertifikat
+              </p>
+            </div>
+            
+            <div class="card-gradient mb-8 p-6 rounded-2xl" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0,0,0,0.3);">
+              <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; text-align: left;">
+                <p style="margin-bottom: 12px; font-weight: 700;">🎯 Pilih Mode Permainan:</p>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <button id="singlePlayerBtn" class="answer-btn" style="background: linear-gradient(45deg, #3498db, #2ecc71); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 24px; border-radius: 16px; border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.4); text-align: left;">
+                <div style="font-size: ${baseSize * 2.5}px; margin-bottom: 8px;">👤</div>
+                <div style="font-size: ${baseSize * 1.25}px; margin-bottom: 4px;">Single Player</div>
+                <div style="font-size: ${baseSize * 0.875}px; opacity: 0.9;">Main sendiri, belajar dengan tenang</div>
+              </button>
+              
+              <button id="multiPlayerBtn" class="answer-btn" style="background: linear-gradient(45deg, #f39c12, #e74c3c, #9b59b6); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 24px; border-radius: 16px; border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.4); text-align: left;">
+                <div style="font-size: ${baseSize * 2.5}px; margin-bottom: 8px;">👥</div>
+                <div style="font-size: ${baseSize * 1.25}px; margin-bottom: 4px;">Multiplayer</div>
+                <div style="font-size: ${baseSize * 0.875}px; opacity: 0.9;">Kompetisi 1 kelas, papan skor!</div>
+              </button>
+            </div>
+            
+            <button id="leaderboardBtn" class="answer-btn" style="background: rgba(255, 255, 255, 0.2); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; font-weight: 600; padding: 14px 32px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); cursor: pointer;">
+              🏆 Lihat Papan Skor Kelas
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlayerForm() {
+      const config = window.elementSdk.config;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      
+      return `
+        <div class="gradient-bg min-h-full p-4 flex items-center justify-center">
+          <div class="max-w-2xl w-full slide-in">
+            <div class="p-8 rounded-3xl" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);">
+              <div class="text-center mb-8">
+                <div style="font-size: ${baseSize * 3}px; margin-bottom: 16px;">${gameMode === 'single' ? '👤' : '👥'}</div>
+                <h2 class="rainbow-text" style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2}px; font-weight: 800; margin-bottom: 12px;">
+                  ${gameMode === 'single' ? 'Mode Single Player' : 'Mode Multiplayer'}
+                </h2>
+                <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white;">
+                  ${gameMode === 'multi' ? 'Isi data untuk papan skor kelas!' : 'Isi data untuk sertifikat'}
+                </p>
+              </div>
+              
+              ${gameMode === 'multi' ? `
+                <div class="mb-6 p-4 rounded-2xl" style="background: rgba(255, 215, 0, 0.2); border: 2px solid #ffd700;">
+                  <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 0.875}px; color: white; line-height: 1.6;">
+                    <strong>📌 Petunjuk Multiplayer:</strong><br>
+                    • Semua siswa dalam 1 kelas mengisi nama yang sama<br>
+                    • Hasil akan tersimpan di papan skor kelas<br>
+                    • Bisa melihat ranking teman sekelas<br>
+                    • Sertifikat otomatis dibuat setelah selesai
+                  </p>
+                </div>
+              ` : ''}
+              
+              <div class="mb-6 p-4 rounded-2xl" style="background: rgba(255, 255, 255, 0.1);">
+                <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 0.9}px; color: white;">
+                  📅 ${dateStr}<br>
+                  🕐 ${timeStr}
+                </p>
+              </div>
+              
+              <form id="playerForm" class="space-y-4">
+                <div>
+                  <label for="playerName" style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; font-weight: 600; display: block; margin-bottom: 8px;">
+                    Nama Lengkap:
+                  </label>
+                  <input type="text" id="playerName" required
+                    style="width: 100%; padding: 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px;"
+                    placeholder="Contoh: Budi Santoso">
+                </div>
+                
+                <div>
+                  <label for="playerClass" style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; font-weight: 600; display: block; margin-bottom: 8px;">
+                    Kelas:
+                  </label>
+                  <input type="text" id="playerClass" required
+                    style="width: 100%; padding: 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px;"
+                    placeholder="Contoh: X TKR 1">
+                </div>
+                
+                <div>
+                  <label for="schoolName" style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; font-weight: 600; display: block; margin-bottom: 8px;">
+                    Nama Sekolah:
+                  </label>
+                  <input type="text" id="schoolName" required
+                    style="width: 100%; padding: 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px;"
+                    placeholder="Contoh: SMK Negeri 1 Jakarta">
+                </div>
+                
+                <div class="flex gap-4 pt-4">
+                  <button type="button" id="backBtn" class="answer-btn" style="flex: 1; background: rgba(255, 255, 255, 0.2); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; font-weight: 600; padding: 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); cursor: pointer;">
+                    ← Kembali
+                  </button>
+                  <button type="submit" class="answer-btn pulse" style="flex: 2; background: linear-gradient(45deg, #f39c12, #e74c3c, #9b59b6); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 14px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                    Mulai Belajar →
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLearningMaterial() {
+      const config = window.elementSdk.config;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const material = learningMaterials[currentMaterialIndex];
+      
+      return `
+        <div class="gradient-bg min-h-full p-4">
+          <div class="max-w-4xl mx-auto">
+            <div class="mb-6 text-center">
+              <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; font-weight: 600; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                Materi ${currentMaterialIndex + 1} dari ${learningMaterials.length}
+              </div>
+              <div class="w-full h-2 rounded-full mt-3" style="background: rgba(255, 255, 255, 0.2);">
+                <div class="h-full rounded-full transition-all duration-500" style="background: linear-gradient(90deg, #2ecc71, #3498db, #9b59b6); width: ${((currentMaterialIndex + 1) / learningMaterials.length) * 100}%;"></div>
+              </div>
+            </div>
+            
+            <div class="slide-in p-8 rounded-3xl" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);">
+              <div class="text-center mb-6">
+                <div style="font-size: ${baseSize * 6}px; margin-bottom: 16px;">${material.icon}</div>
+                <h2 class="rainbow-text" style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2}px; font-weight: 800; margin-bottom: 24px;">
+                  ${material.title}
+                </h2>
+              </div>
+              
+              <div class="p-6 rounded-2xl mb-6" style="background: rgba(255, 255, 255, 0.1);">
+                <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; color: white; line-height: 1.8; text-align: justify;">
+                  ${material.content}
+                </p>
+              </div>
+              
+              <div class="p-6 rounded-2xl mb-8" style="background: rgba(255, 255, 255, 0.1);">
+                <h3 style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.25}px; color: #f39c12; font-weight: 700; margin-bottom: 16px;">
+                  📌 Poin Penting:
+                </h3>
+                <ul style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; line-height: 2; margin-left: 20px;">
+                  ${material.keyPoints.map(point => `<li>✓ ${point}</li>`).join('')}
+                </ul>
+              </div>
+              
+              <div class="flex gap-4 justify-center flex-wrap">
+                ${currentMaterialIndex > 0 ? `
+                  <button id="prevBtn" class="answer-btn" style="background: rgba(255, 255, 255, 0.2); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; font-weight: 600; padding: 12px 24px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); cursor: pointer;">
+                    ⬅️ Materi Sebelumnya
+                  </button>
+                ` : ''}
+                
+                ${currentMaterialIndex < learningMaterials.length - 1 ? `
+                  <button id="nextBtn" class="answer-btn" style="background: linear-gradient(45deg, #3498db, #2ecc71); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 14px 32px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                    Materi Selanjutnya ➡️
+                  </button>
+                ` : `
+                  <button id="startQuizBtn" class="answer-btn pulse" style="background: linear-gradient(45deg, #f39c12, #e74c3c, #9b59b6); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.25}px; font-weight: 700; padding: 16px 40px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4);">
+                    🎮 Mulai Quiz
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestion() {
+      const config = window.elementSdk.config;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const q = questions[currentQuestion];
+      
+      return `
+        <div class="gradient-bg min-h-full p-4">
+          <div class="max-w-4xl mx-auto">
+            <div class="flex justify-between items-center mb-6">
+              <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; font-weight: 600; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                Pertanyaan ${currentQuestion + 1}/${questions.length}
+              </div>
+              <div class="px-4 py-2 rounded-full" style="background: linear-gradient(45deg, #f39c12, #e74c3c); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                Skor: ${score}
+              </div>
+            </div>
+            
+            <div class="w-full h-3 rounded-full mb-8" style="background: rgba(255, 255, 255, 0.2);">
+              <div class="h-full rounded-full transition-all duration-500" style="background: linear-gradient(90deg, #f39c12, #e74c3c, #9b59b6); width: ${((currentQuestion) / questions.length) * 100}%;"></div>
+            </div>
+            
+            <div class="slide-in p-8 rounded-3xl mb-6" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);">
+              <div class="text-center mb-8">
+                <div style="font-size: ${baseSize * 5}px; margin-bottom: 24px;">${q.symbol}</div>
+                <h2 style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.75}px; font-weight: 700; color: white; line-height: 1.4; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                  ${q.question}
+                </h2>
+              </div>
+              
+              <div id="answers" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${q.options.map((option, index) => `
+                  <button class="answer-btn text-left p-6 rounded-2xl border-2 transition-all" 
+                          data-index="${index}"
+                          style="background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer; backdrop-filter: blur(5px);">
+                    <span style="color: #f39c12; font-weight: 800; margin-right: 12px;">${String.fromCharCode(65 + index)}.</span>
+                    ${option}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFeedback(isCorrect) {
+      const config = window.elementSdk.config;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const q = questions[currentQuestion];
+      
+      return `
+        <div class="gradient-bg min-h-full p-4 flex items-center justify-center">
+          <div class="max-w-2xl w-full slide-in">
+            <div class="text-center p-8 rounded-3xl" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);">
+              <div style="font-size: ${baseSize * 5}px; margin-bottom: 24px;">
+                ${isCorrect ? '✅' : '❌'}
+              </div>
+              <h2 style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2}px; font-weight: 800; color: ${isCorrect ? '#2ecc71' : '#e74c3c'}; margin-bottom: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                ${isCorrect ? 'Benar!' : 'Salah!'}
+              </h2>
+              <div class="p-6 rounded-2xl mb-6" style="background: rgba(255, 255, 255, 0.1);">
+                <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; line-height: 1.6;">
+                  <strong>Penjelasan:</strong><br>
+                  ${q.explanation}
+                </p>
+              </div>
+              <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.25}px; color: #f39c12; font-weight: 700; margin-bottom: 24px;">
+                Skor Saat Ini: ${score} / ${questions.length * 10}
+              </div>
+              <button id="nextBtn" class="answer-btn" style="background: linear-gradient(45deg, #3498db, #9b59b6); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 16px 40px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                ${currentQuestion < questions.length - 1 ? 'Lanjut ➡️' : 'Lihat Hasil 🏆'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEndScreen() {
+      const config = window.elementSdk.config;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const percentage = (score / (questions.length * 10)) * 100;
+      const passed = percentage >= 70;
+      
+      let grade = '';
+      let gradeColor = '';
+      if (percentage >= 90) {
+        grade = 'A';
+        gradeColor = '#2ecc71';
+      } else if (percentage >= 80) {
+        grade = 'B';
+        gradeColor = '#3498db';
+      } else if (percentage >= 70) {
+        grade = 'C';
+        gradeColor = '#f39c12';
+      } else if (percentage >= 60) {
+        grade = 'D';
+        gradeColor = '#e67e22';
+      } else {
+        grade = 'E';
+        gradeColor = '#e74c3c';
+      }
+      
+      return `
+        <div class="gradient-bg min-h-full p-4 flex items-center justify-center">
+          <div class="max-w-2xl w-full text-center slide-in">
+            <div class="p-8 rounded-3xl" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);">
+              <div style="font-size: ${baseSize * 6}px; margin-bottom: 24px;">
+                ${passed ? '🏆' : '😔'}
+              </div>
+              <h1 style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2.5}px; font-weight: 800; color: ${passed ? '#2ecc71' : '#e74c3c'}; margin-bottom: 16px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">
+                ${passed ? config.win_message : config.lose_message}
+              </h1>
+              
+              <div class="mb-8">
+                <div class="mb-6 p-6 rounded-2xl" style="background: rgba(255, 255, 255, 0.1);">
+                  <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 5}px; font-weight: 800; color: ${gradeColor}; margin-bottom: 8px;">
+                    ${grade}
+                  </div>
+                  <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2}px; font-weight: 700; color: white; margin-bottom: 8px;">
+                    ${score}/${questions.length * 10}
+                  </div>
+                  <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.5}px; color: white;">
+                    Persentase: ${percentage.toFixed(0)}%
+                  </div>
+                </div>
+                
+                <div class="p-6 rounded-2xl mb-6" style="background: rgba(255, 255, 255, 0.1);">
+                  <h3 style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.25}px; color: #f39c12; font-weight: 700; margin-bottom: 12px;">
+                    📊 Ringkasan Skor Akhir
+                  </h3>
+                  <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; line-height: 2;">
+                    <div class="flex justify-between mb-2">
+                      <span>Total Pertanyaan:</span>
+                      <span style="font-weight: 700;">${questions.length}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                      <span>Jawaban Benar:</span>
+                      <span style="font-weight: 700; color: #2ecc71;">${score / 10}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                      <span>Jawaban Salah:</span>
+                      <span style="font-weight: 700; color: #e74c3c;">${questions.length - (score / 10)}</span>
+                    </div>
+                    <div class="flex justify-between" style="border-top: 2px solid rgba(255,255,255,0.3); padding-top: 8px; margin-top: 8px;">
+                      <span style="font-weight: 700;">Nilai Akhir:</span>
+                      <span style="font-weight: 700; color: ${gradeColor}; font-size: ${baseSize * 1.25}px;">${grade} (${percentage.toFixed(0)}%)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="p-6 rounded-2xl mb-8" style="background: rgba(255, 255, 255, 0.1);">
+                <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; color: white; margin-bottom: 12px;">
+                  <strong>${passed ? '🎉 Selamat!' : '💪 Semangat!'}</strong>
+                </p>
+                <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white;">
+                  ${passed 
+                    ? 'Pemahaman gambar teknik otomotifmu sudah sangat baik!' 
+                    : 'Pelajari lagi materinya dan coba lagi. Kamu pasti bisa!'}
+                </p>
+              </div>
+              
+              <div id="savingMessage" class="mb-4"></div>
+              
+              <div class="flex gap-4 justify-center flex-wrap">
+                <button id="downloadCertBtn" class="answer-btn pulse" style="background: linear-gradient(45deg, #f39c12, #e74c3c); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 14px 28px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                  📜 Download Sertifikat
+                </button>
+                ${gameMode === 'multi' ? `
+                  <button id="viewLeaderboardBtn" class="answer-btn" style="background: rgba(255, 255, 255, 0.2); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; font-weight: 600; padding: 14px 28px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); cursor: pointer;">
+                    🏆 Lihat Papan Skor
+                  </button>
+                ` : ''}
+                <button id="reviewBtn" class="answer-btn" style="background: rgba(255, 255, 255, 0.2); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; font-weight: 600; padding: 14px 28px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); cursor: pointer;">
+                  📚 Review Materi
+                </button>
+                <button id="restartBtn" class="answer-btn" style="background: linear-gradient(45deg, #3498db, #9b59b6); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 14px 28px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                  🔄 Main Lagi
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboard() {
+      const config = window.elementSdk.config;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      
+      const sortedScores = [...allScores].sort((a, b) => b.percentage - a.percentage);
+      
+      return `
+        <div class="gradient-bg min-h-full p-4">
+          <div class="max-w-5xl mx-auto">
+            <div class="mb-8 text-center slide-in">
+              <div style="font-size: ${baseSize * 4}px; margin-bottom: 16px;">🏆</div>
+              <h1 class="rainbow-text" style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2.5}px; font-weight: 800; margin-bottom: 16px;">
+                Papan Skor Kelas
+              </h1>
+              <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white;">
+                Total ${sortedScores.length} siswa telah mengikuti quiz
+              </p>
+            </div>
+            
+            <div class="mb-6">
+              ${sortedScores.length === 0 ? `
+                <div class="p-8 rounded-3xl text-center" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px);">
+                  <div style="font-size: ${baseSize * 3}px; margin-bottom: 16px;">📊</div>
+                  <p style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; color: white;">
+                    Belum ada data skor. Jadilah yang pertama bermain!
+                  </p>
+                </div>
+              ` : sortedScores.map((player, index) => {
+                let rankEmoji = '';
+                let rankColor = '';
+                if (index === 0) {
+                  rankEmoji = '🥇';
+                  rankColor = '#ffd700';
+                } else if (index === 1) {
+                  rankEmoji = '🥈';
+                  rankColor = '#c0c0c0';
+                } else if (index === 2) {
+                  rankEmoji = '🥉';
+                  rankColor = '#cd7f32';
+                } else {
+                  rankEmoji = `${index + 1}`;
+                  rankColor = '#ffffff';
+                }
+                
+                return `
+                  <div class="slide-in p-6 rounded-2xl mb-4" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); box-shadow: 0 8px 16px rgba(0,0,0,0.2); animation-delay: ${index * 0.05}s;">
+                    <div class="flex items-center gap-4 flex-wrap">
+                      <div style="min-width: 50px; text-align: center;">
+                        <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.5}px; font-weight: 800; color: ${rankColor};">
+                          ${rankEmoji}
+                        </div>
+                      </div>
+                      
+                      <div style="flex: 1; min-width: 200px;">
+                        <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; color: white; margin-bottom: 4px;">
+                          ${player.player_name}
+                        </div>
+                        <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 0.875}px; color: white; opacity: 0.8;">
+                          ${player.school_class} - ${player.school_name}
+                        </div>
+                        <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 0.75}px; color: white; opacity: 0.6;">
+                          ${player.date} - ${player.time}
+                        </div>
+                      </div>
+                      
+                      <div class="text-right">
+                        <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 2}px; font-weight: 800; color: ${player.grade === 'A' ? '#2ecc71' : player.grade === 'B' ? '#3498db' : player.grade === 'C' ? '#f39c12' : player.grade === 'D' ? '#e67e22' : '#e74c3c'};">
+                          ${player.grade}
+                        </div>
+                        <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1}px; color: white; font-weight: 600;">
+                          ${player.score}/100
+                        </div>
+                        <div style="font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 0.875}px; color: white; opacity: 0.8;">
+                          ${player.percentage}%
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            
+            <div class="text-center">
+              <button id="backToMenuBtn" class="answer-btn" style="background: linear-gradient(45deg, #3498db, #9b59b6); color: white; font-family: ${fontFamily}, sans-serif; font-size: ${baseSize * 1.125}px; font-weight: 700; padding: 16px 40px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4);">
+                ← Kembali ke Menu
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function savePlayerScore() {
+      const now = new Date();
+      const percentage = (score / (questions.length * 10)) * 100;
+      
+      let grade = '';
+      if (percentage >= 90) grade = 'A';
+      else if (percentage >= 80) grade = 'B';
+      else if (percentage >= 70) grade = 'C';
+      else if (percentage >= 60) grade = 'D';
+      else grade = 'E';
+      
+      const playerRecord = {
+        id: `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        player_name: playerData.name,
+        school_class: playerData.class,
+        school_name: playerData.school,
+        score: score,
+        percentage: parseFloat(percentage.toFixed(1)),
+        grade: grade,
+        correct_answers: score / 10,
+        wrong_answers: questions.length - (score / 10),
+        timestamp: now.toISOString(),
+        date: now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }),
+        time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      };
+      
+      const messageEl = document.getElementById('savingMessage');
+      if (messageEl) {
+        messageEl.innerHTML = '<div style="color: white; font-size: 14px;">💾 Menyimpan skor...</div>';
+      }
+      
+      if (allScores.length >= 999) {
+        if (messageEl) {
+          messageEl.innerHTML = '<div style="color: #f39c12; font-size: 14px;">⚠️ Limit data tercapai (999 siswa). Skor tidak tersimpan.</div>';
+        }
+        return playerRecord;
+      }
+      
+      const result = await window.dataSdk.create(playerRecord);
+      
+      if (result.isOk) {
+        if (messageEl) {
+          messageEl.innerHTML = '<div style="color: #2ecc71; font-size: 14px;">✅ Skor berhasil disimpan!</div>';
+        }
+      } else {
+        if (messageEl) {
+          messageEl.innerHTML = '<div style="color: #e74c3c; font-size: 14px;">❌ Gagal menyimpan skor</div>';
+        }
+      }
+      
+      return playerRecord;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      
+      if (gameState === 'start') {
+        app.innerHTML = renderStartScreen();
+        
+        document.getElementById('singlePlayerBtn').addEventListener('click', () => {
+          playSound(440, 0.1);
+          gameMode = 'single';
+          gameState = 'form';
+          render();
+        });
+        
+        document.getElementById('multiPlayerBtn').addEventListener('click', () => {
+          playSound(440, 0.1);
+          gameMode = 'multi';
+          gameState = 'form';
+          render();
+        });
+        
+        document.getElementById('leaderboardBtn').addEventListener('click', () => {
+          playSound(440, 0.1);
+          gameState = 'leaderboard';
+          render();
+        });
+        
+      } else if (gameState === 'form') {
+        app.innerHTML = renderPlayerForm();
+        
+        document.getElementById('backBtn').addEventListener('click', () => {
+          playSound(440, 0.1);
+          gameState = 'start';
+          render();
+        });
+        
+        document.getElementById('playerForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          playSound(523.25, 0.15);
+          
+          playerData.name = document.getElementById('playerName').value;
+          playerData.class = document.getElementById('playerClass').value;
+          playerData.school = document.getElementById('schoolName').value;
+          
+          gameState = 'learning';
+          currentMaterialIndex = 0;
+          render();
+        });
+        
+      } else if (gameState === 'learning') {
+        app.innerHTML = renderLearningMaterial();
+        
+        const prevBtn = document.getElementById('prevBtn');
+        if (prevBtn) {
+          prevBtn.addEventListener('click', () => {
+            playSound(440, 0.1);
+            currentMaterialIndex--;
+            render();
+          });
+        }
+        
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            playSound(440, 0.1);
+            currentMaterialIndex++;
+            render();
+          });
+        }
+        
+        const startQuizBtn = document.getElementById('startQuizBtn');
+        if (startQuizBtn) {
+          startQuizBtn.addEventListener('click', () => {
+            playSound(523.25, 0.15);
+            gameState = 'playing';
+            currentQuestion = 0;
+            score = 0;
+            render();
+          });
+        }
+        
+      } else if (gameState === 'playing') {
+        app.innerHTML = renderQuestion();
+        
+        const answerBtns = document.querySelectorAll('#answers button');
+        answerBtns.forEach(btn => {
+          btn.addEventListener('click', handleAnswer);
+        });
+        
+      } else if (gameState === 'end') {
+        app.innerHTML = renderEndScreen();
+        
+        savePlayerScore().then(savedPlayer => {
+          const downloadBtn = document.getElementById('downloadCertBtn');
+          if (downloadBtn) {
+            downloadBtn.addEventListener('click', () => {
+              playSound(440, 0.1);
+              downloadCertificate(savedPlayer);
+            });
+          }
+        });
+        
+        const reviewBtn = document.getElementById('reviewBtn');
+        if (reviewBtn) {
+          reviewBtn.addEventListener('click', () => {
+            playSound(440, 0.1);
+            currentMaterialIndex = 0;
+            gameState = 'learning';
+            render();
+          });
+        }
+        
+        const viewLeaderboardBtn = document.getElementById('viewLeaderboardBtn');
+        if (viewLeaderboardBtn) {
+          viewLeaderboardBtn.addEventListener('click', () => {
+            playSound(440, 0.1);
+            gameState = 'leaderboard';
+            render();
+          });
+        }
+        
+        document.getElementById('restartBtn').addEventListener('click', () => {
+          playSound(440, 0.1);
+          currentQuestion = 0;
+          score = 0;
+          gameState = 'start';
+          render();
+        });
+        
+      } else if (gameState === 'leaderboard') {
+        app.innerHTML = renderLeaderboard();
+        
+        document.getElementById('backToMenuBtn').addEventListener('click', () => {
+          playSound(440, 0.1);
+          gameState = 'start';
+          render();
+        });
+      }
+    }
+
+    function handleAnswer(e) {
+      const selectedIndex = parseInt(e.currentTarget.dataset.index);
+      const q = questions[currentQuestion];
+      const isCorrect = selectedIndex === q.correct;
+      
+      const config = window.elementSdk.config;
+      
+      const answerBtns = document.querySelectorAll('#answers button');
+      answerBtns.forEach(btn => {
+        btn.style.cursor = 'not-allowed';
+        btn.style.opacity = '0.6';
+        btn.disabled = true;
+      });
+      
+      e.currentTarget.classList.add(isCorrect ? 'correct' : 'wrong');
+      e.currentTarget.style.backgroundColor = isCorrect ? config.success_color : config.danger_color;
+      e.currentTarget.style.borderColor = isCorrect ? config.success_color : config.danger_color;
+      e.currentTarget.style.color = 'white';
+      
+      if (isCorrect) {
+        score += 10;
+        playCorrectSound();
+      } else {
+        playWrongSound();
+        answerBtns[q.correct].style.backgroundColor = config.success_color;
+        answerBtns[q.correct].style.borderColor = config.success_color;
+        answerBtns[q.correct].style.color = 'white';
+      }
+      
+      setTimeout(() => {
+        gameState = 'feedback';
+        document.getElementById('app').innerHTML = renderFeedback(isCorrect);
+        
+        document.getElementById('nextBtn').addEventListener('click', () => {
+          playSound(440, 0.1);
+          currentQuestion++;
+          
+          if (currentQuestion >= questions.length) {
+            gameState = 'end';
+            if ((score / (questions.length * 10)) >= 0.7) {
+              playWinSound();
+            } else {
+              playLoseSound();
+            }
+          } else {
+            gameState = 'playing';
+          }
+          
+          render();
+        });
+      }, 1500);
+    }
+
+    async function onConfigChange(config) {
+      render();
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allScores = data;
+      }
+    };
+
+    const capabilities = {
+      recolorables: [
+        {
+          get: () => window.elementSdk.config.background_color || defaultConfig.background_color,
+          set: (value) => {
+            window.elementSdk.config.background_color = value;
+            window.elementSdk.setConfig({ background_color: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.card_color || defaultConfig.card_color,
+          set: (value) => {
+            window.elementSdk.config.card_color = value;
+            window.elementSdk.setConfig({ card_color: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.text_color || defaultConfig.text_color,
+          set: (value) => {
+            window.elementSdk.config.text_color = value;
+            window.elementSdk.setConfig({ text_color: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.primary_color || defaultConfig.primary_color,
+          set: (value) => {
+            window.elementSdk.config.primary_color = value;
+            window.elementSdk.setConfig({ primary_color: value });
+          }
+        },
+        {
+          get: () => window.elementSdk.config.success_color || defaultConfig.success_color,
+          set: (value) => {
+            window.elementSdk.config.success_color = value;
+            window.elementSdk.setConfig({ success_color: value });
+          }
+        }
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => window.elementSdk.config.font_family || defaultConfig.font_family,
+        set: (value) => {
+          window.elementSdk.config.font_family = value;
+          window.elementSdk.setConfig({ font_family: value });
+        }
+      },
+      fontSizeable: {
+        get: () => window.elementSdk.config.font_size || defaultConfig.font_size,
+        set: (value) => {
+          window.elementSdk.config.font_size = value;
+          window.elementSdk.setConfig({ font_size: value });
+        }
+      }
+    };
+
+    async function initApp() {
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          console.error("Failed to initialize data SDK");
+        }
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: () => capabilities,
+          mapToEditPanelValues: (config) => new Map([
+            ['game_title', config.game_title || defaultConfig.game_title],
+            ['win_message', config.win_message || defaultConfig.win_message],
+            ['lose_message', config.lose_message || defaultConfig.lose_message]
+          ])
+        });
+      }
+      
+      render();
+    }
+
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b9eb0a18536fd7d',t:'MTc2NzczODk0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
